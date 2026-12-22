@@ -40,7 +40,12 @@ export class EnvironmentVariables {
 export function validateEnv(
   config: Record<string, unknown>,
 ): EnvironmentVariables {
-  const validated = plainToInstance(EnvironmentVariables, config, {
+  // Hosting dashboards make it easy to create a variable with an empty value.
+  // Treat it as not set, so defaults apply and required ones report clearly.
+  const provided = Object.fromEntries(
+    Object.entries(config).filter(([, value]) => value !== ''),
+  );
+  const validated = plainToInstance(EnvironmentVariables, provided, {
     enableImplicitConversion: true,
   });
   const errors = validateSync(validated);

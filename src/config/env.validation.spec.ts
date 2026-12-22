@@ -24,6 +24,24 @@ describe('validateEnv', () => {
     expect(env.PORT).toBe(3000);
   });
 
+  it('treats an empty variable as missing, so defaults apply', () => {
+    // Regression: an empty PORT on the hosting platform was read as 0 and
+    // failed with a confusing "PORT must not be less than 1".
+    const env = validateEnv({
+      NODE_ENV: 'production',
+      DATABASE_URL: validUrl,
+      PORT: '',
+    });
+
+    expect(env.PORT).toBe(3000);
+  });
+
+  it('reports an empty required variable as missing', () => {
+    expect(() => validateEnv({ NODE_ENV: 'test', DATABASE_URL: '' })).toThrow(
+      /DATABASE_URL must be a PostgreSQL connection string/,
+    );
+  });
+
   it('rejects a missing NODE_ENV', () => {
     expect(() => validateEnv({ DATABASE_URL: validUrl })).toThrow(/NODE_ENV/);
   });
