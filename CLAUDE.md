@@ -105,7 +105,8 @@ technical services, `src/config/` for validated environment variables.
 
 Commands:
 - Setup: `npm install`, `cp .env.example .env`, `npm run db:up`
-- Dev server: `npm run start:dev` (Swagger at http://localhost:3000/docs)
+- Dev server: `npm run start:dev` (Swagger at http://localhost:3000/docs,
+  only when NODE_ENV is development or test)
 - Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`
 - Tests: `npm test` (unit), `npm run test:e2e` (needs the database),
   `npm run test:cov` (unit + e2e with coverage thresholds)

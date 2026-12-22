@@ -35,6 +35,10 @@ npm run start:dev
 Then open http://localhost:3000/docs to explore and try the API, or
 http://localhost:3000/health to check the API and its database.
 
+The interactive docs (`/docs`) are only published when `NODE_ENV` is
+`development` or `test`, never in production
+([ADR 0002](knowledge/architecture-decisions/0002-api-security-baseline.md)).
+
 ## Scripts
 
 | Script | What it does |
