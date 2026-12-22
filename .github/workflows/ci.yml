@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tedigitalizo
+          POSTGRES_PASSWORD: tedigitalizo_ci
+          POSTGRES_DB: tedigitalizo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tedigitalizo -d tedigitalizo"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      # Throwaway CI database, not a real secret.
+      DATABASE_URL: postgresql://tedigitalizo:tedigitalizo_ci@localhost:5432/tedigitalizo
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (also generates the Prisma client)
+        run: npm ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Apply database migrations
+        run: npm run db:deploy
+
+      - name: Tests with coverage (unit + e2e)
+        run: npm run test:cov
+
+      - name: Build
+        run: npm run build
