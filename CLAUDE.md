@@ -113,5 +113,12 @@ Commands:
 - Database: `npm run db:migrate` (new migration), `npm run db:deploy`
 - Build: `npm run build`, run with `npm run start:prod`
 
-Environments: local (Docker Compose). Deployed preview (Neon + Render):
-pending, phase 0 task 0.7.
+Environments:
+- Local: Docker Compose PostgreSQL, `.env` from `.env.example`.
+- Deployed: https://tedigitalizo.onrender.com (Render free web service,
+  Frankfurt; PostgreSQL on Neon, Frankfurt). Render deploys `master`.
+  Build: `npm ci --include=dev && npm run build`.
+  Start: `npm run db:deploy && npm run start:prod`. Health check: `/health`.
+  Env vars on Render: `NODE_ENV=production`, `DATABASE_URL` (Neon direct,
+  non-pooled connection). Never define `PORT` there: Render injects it.
+  Any push to `master` that deploys counts as a production deploy.

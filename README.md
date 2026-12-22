@@ -39,6 +39,19 @@ The interactive docs (`/docs`) are only published when `NODE_ENV` is
 `development` or `test`, never in production
 ([ADR 0002](knowledge/architecture-decisions/0002-api-security-baseline.md)).
 
+## Deployed environment
+
+| | |
+|---|---|
+| API | https://tedigitalizo.onrender.com (health: `/health`) |
+| Hosting | Render, free web service (sleeps after ~15 min idle; first request takes 30-60 s) |
+| Database | Neon PostgreSQL 17, Frankfurt |
+
+Render settings: build `npm ci --include=dev && npm run build`, start
+`npm run db:deploy && npm run start:prod`, health check path `/health`,
+environment variables `NODE_ENV=production` and `DATABASE_URL` (Neon direct
+connection). Do not define `PORT`: Render injects it.
+
 ## Scripts
 
 | Script | What it does |
