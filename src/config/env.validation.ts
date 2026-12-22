@@ -20,8 +20,10 @@ export enum NodeEnv {
  * them is missing or invalid, so misconfiguration fails fast and loudly.
  */
 export class EnvironmentVariables {
+  // Required, no default: a deployment that forgets it must not silently run
+  // with development settings.
   @IsEnum(NodeEnv)
-  NODE_ENV: NodeEnv = NodeEnv.Development;
+  NODE_ENV: NodeEnv;
 
   @IsInt()
   @Min(1)

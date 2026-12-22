@@ -1,12 +1,25 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import { NodeEnv } from './config/env.validation.js';
+
+/** Environments where the interactive API docs are published. */
+const DOCS_ENVIRONMENTS: ReadonlySet<NodeEnv> = new Set([
+  NodeEnv.Development,
+  NodeEnv.Test,
+]);
 
 /**
  * Global application setup, shared by main.ts and the end-to-end tests so
  * both run the exact same configuration.
  */
-export function configureApp(app: NestExpressApplication): void {
+export function configureApp(
+  app: NestExpressApplication,
+  nodeEnv: NodeEnv,
+): void {
+  // Standard security headers (HSTS, nosniff, frame and referrer policies, CSP).
+  app.use(helmet());
   // Do not advertise the underlying framework to clients.
   app.disable('x-powered-by');
 
@@ -19,6 +32,14 @@ export function configureApp(app: NestExpressApplication): void {
   );
   app.enableShutdownHooks();
 
+  // Allowlist, not "!== production": a misconfigured environment must not
+  // expose the full API map.
+  if (DOCS_ENVIRONMENTS.has(nodeEnv)) {
+    setupApiDocs(app);
+  }
+}
+
+function setupApiDocs(app: NestExpressApplication): void {
   const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()

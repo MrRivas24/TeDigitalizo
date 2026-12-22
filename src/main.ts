@@ -7,10 +7,10 @@ import type { EnvironmentVariables } from './config/env.validation.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  configureApp(app);
-
   const config =
     app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
+  configureApp(app, config.get('NODE_ENV', { infer: true }));
+
   await app.listen(config.get('PORT', { infer: true }));
 }
 
