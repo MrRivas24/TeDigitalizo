@@ -1,0 +1,56 @@
+import { NodeEnv, validateEnv } from './env.validation.js';
+
+const validUrl = 'postgresql://user:pass@localhost:5432/db';
+
+describe('validateEnv', () => {
+  it('accepts a valid configuration and converts PORT to a number', () => {
+    const env = validateEnv({
+      NODE_ENV: 'production',
+      PORT: '8080',
+      DATABASE_URL: validUrl,
+    });
+
+    expect(env.NODE_ENV).toBe(NodeEnv.Production);
+    expect(env.PORT).toBe(8080);
+    expect(env.DATABASE_URL).toBe(validUrl);
+  });
+
+  it('applies defaults for NODE_ENV and PORT', () => {
+    const env = validateEnv({ DATABASE_URL: validUrl });
+
+    expect(env.NODE_ENV).toBe(NodeEnv.Development);
+    expect(env.PORT).toBe(3000);
+  });
+
+  it('rejects a missing DATABASE_URL', () => {
+    expect(() => validateEnv({})).toThrow(/DATABASE_URL/);
+  });
+
+  it('rejects a DATABASE_URL that is not PostgreSQL', () => {
+    expect(() => validateEnv({ DATABASE_URL: 'mysql://x' })).toThrow(
+      /PostgreSQL connection string/,
+    );
+  });
+
+  it('rejects an out-of-range PORT', () => {
+    expect(() =>
+      validateEnv({ DATABASE_URL: validUrl, PORT: '70000' }),
+    ).toThrow(/PORT/);
+  });
+
+  it('rejects an unknown NODE_ENV', () => {
+    expect(() =>
+      validateEnv({ DATABASE_URL: validUrl, NODE_ENV: 'staging' }),
+    ).toThrow(/NODE_ENV/);
+  });
+
+  it('never includes the DATABASE_URL value in the error', () => {
+    const secretUrl = 'mysql://admin:SuperSecret@host/db';
+
+    expect(() => validateEnv({ DATABASE_URL: secretUrl })).toThrow(
+      expect.not.objectContaining({
+        message: expect.stringContaining('SuperSecret'),
+      }),
+    );
+  });
+});

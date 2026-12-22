@@ -1,0 +1,21 @@
+# Local development database. Start with: docker compose up -d
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tedigitalizo
+      POSTGRES_PASSWORD: tedigitalizo_local
+      POSTGRES_DB: tedigitalizo
+    ports:
+      # Only reachable from this machine, not from the local network.
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tedigitalizo -d tedigitalizo']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:

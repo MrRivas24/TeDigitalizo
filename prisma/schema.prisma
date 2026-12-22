@@ -1,0 +1,11 @@
+// Database schema for the TeDigitalizo API.
+// Domain models (users, plans, quotes, tickets) arrive in phase 1.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
