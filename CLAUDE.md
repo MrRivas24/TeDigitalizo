@@ -91,5 +91,26 @@ Repo: README.md, knowledge/architecture-decisions/, knowledge/lessons-learned/.
 Notion: definition document, roadmap, tasks, pending approvals.
 
 ## Project-specific
-<!-- Fill in when starting a project: stack, commands (dev, test, lint,
-     build), environments, Notion links. -->
+TeDigitalizo: learning-lab platform for a fictional IT services company
+(websites, systems, support, custom apps). Definition document, roadmap and
+tasks live in Notion: "TeDigitalizo — Documento de definición".
+
+Stack: TypeScript, NestJS 12, PostgreSQL 17, Prisma 7 (pg driver adapter),
+Vitest, Oxlint, Prettier. Decision: knowledge/architecture-decisions/0001.
+
+Layout: `src/modules/<feature>/` per feature (domain/, application/,
+infrastructure/ as features grow), `src/infrastructure/` for shared
+technical services, `src/config/` for validated environment variables.
+`src/generated/` is the Prisma client: generated, never edited or committed.
+
+Commands:
+- Setup: `npm install`, `cp .env.example .env`, `npm run db:up`
+- Dev server: `npm run start:dev` (Swagger at http://localhost:3000/docs)
+- Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`
+- Tests: `npm test` (unit), `npm run test:e2e` (needs the database),
+  `npm run test:cov` (unit + e2e with coverage thresholds)
+- Database: `npm run db:migrate` (new migration), `npm run db:deploy`
+- Build: `npm run build`, run with `npm run start:prod`
+
+Environments: local (Docker Compose). Deployed preview (Neon + Render):
+pending, phase 0 task 0.7.
