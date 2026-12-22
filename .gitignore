@@ -1,0 +1,17 @@
+# dependencies and build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+src/generated/
+
+# environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# logs and OS
+*.log
+.DS_Store
