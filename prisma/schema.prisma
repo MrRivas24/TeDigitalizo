@@ -1,5 +1,5 @@
 // Database schema for the TeDigitalizo API.
-// Domain models (users, plans, quotes, tickets) arrive in phase 1.
+// Table and column names use snake_case in PostgreSQL (@@map / @map).
 
 generator client {
   provider = "prisma-client"
@@ -8,4 +8,42 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  client
+  technician
+  admin
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  /// Stored lowercase and trimmed; unique.
+  email         String         @unique @db.VarChar(254)
+  passwordHash  String         @map("password_hash")
+  name          String         @db.VarChar(100)
+  role          Role           @default(client)
+  active        Boolean        @default(true)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+/// Opaque refresh tokens. Only a SHA-256 hash is stored. Tokens from the same
+/// login share a family, so reuse of a rotated token revokes the whole family.
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
 }
