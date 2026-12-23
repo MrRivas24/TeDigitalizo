@@ -104,10 +104,13 @@ technical services, `src/config/` for validated environment variables.
 `src/generated/` is the Prisma client: generated, never edited or committed.
 
 Commands:
-- Setup: `npm install`, `cp .env.example .env`, `npm run db:up`
+- Setup: `npm install`, `cp .env.example .env` (fill `JWT_SECRET`),
+  `npm run db:up`, `npm run db:deploy`
 - Dev server: `npm run start:dev` (Swagger at http://localhost:3000/docs,
   only when NODE_ENV is development or test)
 - Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`
+- Auth: every route is private unless marked `@Public()`; current user via
+  `@CurrentUser()`. See ADR 0003.
 - Tests: `npm test` (unit), `npm run test:e2e` (needs the database),
   `npm run test:cov` (unit + e2e with coverage thresholds)
 - Database: `npm run db:migrate` (new migration), `npm run db:deploy`
@@ -120,5 +123,5 @@ Environments:
   Build: `npm ci --include=dev && npm run build`.
   Start: `npm run db:deploy && npm run start:prod`. Health check: `/health`.
   Env vars on Render: `NODE_ENV=production`, `DATABASE_URL` (Neon direct,
-  non-pooled connection). Never define `PORT` there: Render injects it.
+  non-pooled connection), `JWT_SECRET`. Never define `PORT` there: Render injects it.
   Any push to `master` that deploys counts as a production deploy.

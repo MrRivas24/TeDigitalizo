@@ -24,8 +24,18 @@ npm install
 cp .env.example .env
 ```
 
+Generate a signing secret and paste it as `JWT_SECRET` in `.env`:
+
+```bash
+openssl rand -base64 48
+```
+
 ```bash
 npm run db:up
+```
+
+```bash
+npm run db:deploy
 ```
 
 ```bash
@@ -39,6 +49,16 @@ The interactive docs (`/docs`) are only published when `NODE_ENV` is
 `development` or `test`, never in production
 ([ADR 0002](knowledge/architecture-decisions/0002-api-security-baseline.md)).
 
+### Trying authenticated routes in Swagger
+
+1. `POST /auth/register` to create a client account.
+2. `POST /auth/login` and copy `accessToken` from the response.
+3. Click **Authorize**, paste the token and confirm.
+4. Call any private route, for example `GET /auth/me`.
+
+Access tokens last 15 minutes; get a new pair with `POST /auth/refresh`.
+Details: [ADR 0003](knowledge/architecture-decisions/0003-authentication.md).
+
 ## Deployed environment
 
 | | |
@@ -49,8 +69,8 @@ The interactive docs (`/docs`) are only published when `NODE_ENV` is
 
 Render settings: build `npm ci --include=dev && npm run build`, start
 `npm run db:deploy && npm run start:prod`, health check path `/health`,
-environment variables `NODE_ENV=production` and `DATABASE_URL` (Neon direct
-connection). Do not define `PORT`: Render injects it.
+environment variables `NODE_ENV=production`, `DATABASE_URL` (Neon direct
+connection) and `JWT_SECRET` (generated with `openssl rand -base64 48`). Do not define `PORT`: Render injects it.
 
 ## Scripts
 
