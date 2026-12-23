@@ -6,6 +6,7 @@ import {
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -35,6 +36,11 @@ export class EnvironmentVariables {
     message: 'DATABASE_URL must be a PostgreSQL connection string',
   })
   DATABASE_URL: string;
+
+  // Signs access tokens. Generate with: openssl rand -base64 48
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET: string;
 }
 
 export function validateEnv(

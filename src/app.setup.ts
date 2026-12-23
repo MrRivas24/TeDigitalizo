@@ -20,6 +20,12 @@ export function configureApp(
 ): void {
   // Standard security headers (HSTS, nosniff, frame and referrer policies, CSP).
   app.use(helmet());
+  if (nodeEnv === NodeEnv.Production) {
+    // Render runs one reverse proxy in front of the app: trust exactly one hop
+    // so req.ip is the real client (rate limiting). Never trust more hops,
+    // or clients could spoof X-Forwarded-For.
+    app.set('trust proxy', 1);
+  }
   // Do not advertise the underlying framework to clients.
   app.disable('x-powered-by');
 
@@ -46,6 +52,7 @@ function setupApiDocs(app: NestExpressApplication): void {
       .setTitle('TeDigitalizo API')
       .setDescription('API of the TeDigitalizo learning lab platform')
       .setVersion('0.1.0')
+      .addBearerAuth()
       .build(),
   );
   SwaggerModule.setup('docs', app, document);

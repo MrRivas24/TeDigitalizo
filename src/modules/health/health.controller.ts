@@ -5,9 +5,11 @@ import {
   HealthCheckService,
   type HealthCheckResult,
 } from '@nestjs/terminus';
+import { Public } from '../auth/presentation/public.decorator.js';
 import { DatabaseHealthIndicator } from './database.health.js';
 
 @ApiTags('health')
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(
