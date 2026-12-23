@@ -9,6 +9,8 @@ export default mergeConfig(
     test: {
       // mergeConfig concatenates arrays: this adds the e2e tests to the unit ones.
       include: ['test/**/*.e2e-spec.ts'],
+      // E2E suites share one database: run files one at a time.
+      fileParallelism: false,
     },
   }),
 );

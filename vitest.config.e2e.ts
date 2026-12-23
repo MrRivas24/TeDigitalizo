@@ -9,5 +9,7 @@ export default defineConfig({
     root: './',
     setupFiles: ['reflect-metadata'],
     include: ['test/**/*.e2e-spec.ts'],
+    // Suites share one database: run files one at a time.
+    fileParallelism: false,
   },
 });

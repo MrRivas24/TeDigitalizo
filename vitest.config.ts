@@ -4,6 +4,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     globals: true,
+    restoreMocks: true,
     root: './',
     setupFiles: ['reflect-metadata'],
     include: ['src/**/*.spec.ts'],

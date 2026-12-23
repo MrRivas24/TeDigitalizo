@@ -1,22 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/app.setup.js';
 import { NodeEnv } from '../src/config/env.validation.js';
-
-// Requires a running PostgreSQL reachable through DATABASE_URL
-// (docker compose up -d locally, a service container in CI).
-async function createApp(nodeEnv: NodeEnv): Promise<NestExpressApplication> {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile();
-
-  const app = moduleRef.createNestApplication<NestExpressApplication>();
-  configureApp(app, nodeEnv);
-  await app.init();
-  return app;
-}
+import { createApp } from './support/app.js';
 
 describe('Health, docs and security headers (e2e)', () => {
   let app: NestExpressApplication;
@@ -58,6 +43,10 @@ describe('Health, docs and security headers (e2e)', () => {
     expect(response.headers).toHaveProperty('content-security-policy');
   });
 
+  it('does not trust proxy headers outside production', () => {
+    expect(app.getHttpAdapter().getInstance().get('trust proxy')).toBeFalsy();
+  });
+
   it('GET on an unknown route returns 404', async () => {
     await request(app.getHttpServer()).get('/does-not-exist').expect(404);
   });
@@ -77,6 +66,10 @@ describe('API docs in production (e2e)', () => {
   it('does not publish /docs or /docs-json', async () => {
     await request(app.getHttpServer()).get('/docs').expect(404);
     await request(app.getHttpServer()).get('/docs-json').expect(404);
+  });
+
+  it('trusts exactly one proxy hop (Render)', () => {
+    expect(app.getHttpAdapter().getInstance().get('trust proxy')).toBe(1);
   });
 
   it('still serves /health', async () => {
